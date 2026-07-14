@@ -1,0 +1,75 @@
+\documentclass[border=0pt]{standalone}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable,filecontents}
+\usepackage{listofitems}
+\pgfplotsset{compat=newest}
+		 % manage numbers and units
+\usepackage{graphicx}
+\usepackage{ellipse}
+\usepackage{readarray}
+\usetikzlibrary[
+pgfplots.groupplots,
+]
+%===============================================
+
+\usetikzlibrary{decorations.markings,arrows.meta}
+\tikzset{
+      myarrowtip/.tip={Straight Barb[length=4pt,width=6pt]},
+      arrow data/.style={%
+      decoration={%
+         markings,
+         mark=at position 0.1 with \arrow{myarrowtip},
+         mark=at position 0.3 with \arrow{myarrowtip},
+         mark=at position 0.5 with \arrow{myarrowtip},
+         mark=at position 0.7 with \arrow{myarrowtip},
+         mark=at position 0.9 with \arrow{myarrowtip}
+         },
+         postaction=decorate}
+      }%
+      
+\begin{document}
+	\begin{tikzpicture}[every node/.style={font=\normalsize}]
+		\begin{axis}[
+			name=Titre,
+            grid=major, % Display a grid
+            grid style={dashed,gray!30},
+			ylabel = {Y},
+			xlabel = {X},
+			legend pos = south east,
+			legend style = {
+			fill=none,
+			draw=none,
+			font=\normalsize,
+			cells={anchor=west},
+			inner ysep=1.2pt,
+			nodes={scale=0.6,inner sep=1.5pt,text depth=0.15em,font=\large},
+			},
+			]
+
+			\pgfplotstableread{plot.dat}{\mytable}
+			\readdef{ellipsoid.dat}{\ellipsedata}
+			\readarray\ellipsedata\twoD[-,\ncols]
+			
+			\readdef{plot.dat}{\plotdata}
+			\readarray\plotdata\twoDplot[-,\ncols]
+			
+			\addplot[arrow data,thick,blue] table [x ={S_axis0}, y ={S_axis1}]{\mytable};
+			\addplot[arrow data,thick,red] table [x ={S_hat_axis0}, y ={S_hat_axis1}]{\mytable};
+			
+			
+			\foreach \row [count=\xi] in {3,4,5,6,7,8,9}{
+			\addplot[domain=0:360, samples=100, black] %
+			({\twoDplot[\row,3] + cos(x-\twoD[\row,3])*(\twoD[\row,1]*\twoD[\row,2])/sqrt(\twoD[\row,1]^2*sin(x)^2+\twoD[\row,2]^2*cos(x)^2)},%
+			{\twoDplot[\row,4] + sin(x-\twoD[\row,3])*(\twoD[\row,1]*\twoD[\row,2])/sqrt(\twoD[\row,1]^2*sin(x)^2+\twoD[\row,2]^2*cos(x)^2)});
+			}
+			
+			\addlegendentry{Real position}
+			\addlegendentry{Estimated position}
+			\addlegendentry{Confidence region}
+			
+			
+		\end{axis}
+	
+	\end{tikzpicture}
+\end{document}
